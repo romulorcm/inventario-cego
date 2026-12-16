@@ -6,11 +6,10 @@ function normCodigo(c) {
 }
 
 async function api(caminho, { metodo = 'GET', corpo, token, prefer } = {}) {
-  const headers = {
-    apikey: C.SUPABASE_ANON_KEY,
-    Authorization: 'Bearer ' + (token || C.SUPABASE_ANON_KEY),
-    'Content-Type': 'application/json',
-  };
+  const headers = { apikey: C.SUPABASE_ANON_KEY, 'Content-Type': 'application/json' };
+  // Chave publishable (sb_publishable_...) não é JWT: só vai no apikey. Chave anon antiga (JWT) também vai no Authorization.
+  if (token) headers.Authorization = 'Bearer ' + token;
+  else if (C.SUPABASE_ANON_KEY.split('.').length === 3) headers.Authorization = 'Bearer ' + C.SUPABASE_ANON_KEY;
   if (prefer) headers.Prefer = prefer;
   const r = await fetch(C.SUPABASE_URL + caminho, {
     method: metodo, headers, body: corpo === undefined ? undefined : JSON.stringify(corpo),
