@@ -294,9 +294,17 @@
         <h2>${esc(inv.nome)}</h2>
         <p>${esc(inv.industria)} · CODFORNEC ${inv.codfornecs.join(', ')} · NUMINVENT ${inv.numinvent ?? '—'} · <span class="st st-${inv.status}">${STATUS[inv.status]}</span></p>
         ${corpo}
-      </div>`;
+      </div>
+      <button class="btn mini perigo" id="b-excluir">Excluir inventário</button>`;
     const $ = (s) => tela.querySelector(s);
     $('#b-volta').onclick = telaInventarios;
+    $('#b-excluir').onclick = async () => {
+      const n = d.leit.length;
+      const msg = `Excluir o inventário "${inv.nome}"?` + (n ? `\n\nATENÇÃO: ${n} leitura(s) deste inventário serão apagadas junto e não podem ser recuperadas.` : '');
+      if (!confirm(msg)) return;
+      if (n && prompt('Para confirmar, digite EXCLUIR') !== 'EXCLUIR') return;
+      try { await db(`inventarios?id=eq.${id}`, { metodo: 'DELETE' }); seguro(telaInventarios); } catch (e) { erro(e); }
+    };
     tela.querySelectorAll('[data-reabre]').forEach((b) => {
       b.onclick = () => confirm('Reabrir esta contagem? A pessoa volta a poder ler e alterar.') && salvar({ ['enc' + b.dataset.reabre]: null });
     });
