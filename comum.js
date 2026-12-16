@@ -46,3 +46,14 @@ function el(html) {
 function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
+
+// Se a página guardada em cache for mais velha que a publicada, recarrega sozinha.
+(async function verificarVersao() {
+  try {
+    const minha = (document.querySelector('script[src*="comum.js"]').getAttribute('src').match(/v=(\d+)/) || [])[1];
+    const url = location.pathname + '?nocache=' + Date.now();
+    const html = await (await fetch(url, { cache: 'no-store' })).text();
+    const pub = (html.match(/comum\.js\?v=(\d+)/) || [])[1];
+    if (minha && pub && Number(pub) > Number(minha)) location.replace(location.pathname + '?v=' + pub);
+  } catch (e) { /* offline: segue com a versão atual */ }
+})();
