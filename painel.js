@@ -47,6 +47,7 @@
         <label>E-mail<input id="l-email" type="email" required></label>
         <label>Senha<input id="l-senha" type="password" required></label>
         <button class="btn">Entrar</button>
+        <div class="erro" id="l-erro"></div>
       </form>`;
     tela.querySelector('#f-login').onsubmit = async (e) => {
       e.preventDefault();
@@ -55,7 +56,12 @@
           corpo: { email: tela.querySelector('#l-email').value, password: tela.querySelector('#l-senha').value } });
         token = r.access_token; sessionStorage.setItem('token', token);
         iniciar();
-      } catch (er) { erro(er); }
+      } catch (er) {
+        const m = er.message || String(er);
+        tela.querySelector('#l-erro').textContent = /Invalid login/i.test(m) ? 'E-mail ou senha incorretos.'
+          : /not confirmed/i.test(m) ? 'E-mail ainda não confirmado: no Supabase, confirme o usuário.'
+          : /fetch/i.test(m) ? 'Sem conexão com o banco. Atualize a página com Ctrl+F5.' : 'Erro: ' + m;
+      }
     };
   }
 

@@ -58,3 +58,6 @@ th { background: #f0f4f3; }
 .st-EM_CONTAGEM, .st-EM_RECONTAGEM { color: #8a5a00; }
 .st-COMPARADO { color: #b3261e; }
 .st-CONFERIDO, .st-EXPORTADO { color: #145c34; }
+
+[hidden] { display: none !important; }
+.erro { color: #b3261e; font-weight: 600; margin-top: 10px; }
