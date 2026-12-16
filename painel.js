@@ -34,8 +34,15 @@
   function sair() { sessionStorage.removeItem('token'); token = null; menu.hidden = true; telaLogin(); }
   document.getElementById('b-sair').onclick = sair;
   menu.querySelectorAll('[data-aba]').forEach((b) => {
-    b.onclick = () => ({ inventarios: telaInventarios, conferentes: telaConferentes, carga: telaCarga })[b.dataset.aba]();
+    b.onclick = () => seguro(({ inventarios: telaInventarios, conferentes: telaConferentes, carga: telaCarga })[b.dataset.aba]);
   });
+  // Mostra na tela qualquer erro ao abrir uma aba, em vez de deixar a página em branco
+  async function seguro(fn, ...args) {
+    try { await fn(...args); } catch (e) {
+      tela.innerHTML = `<div class="card"><p class="erro">Não consegui carregar: ${esc(e.message || e)}</p><button class="btn" id="b-tenta">Tentar de novo</button></div>`;
+      tela.querySelector('#b-tenta').onclick = () => seguro(fn, ...args);
+    }
+  }
 
   function erro(e) { alert('Erro: ' + (e.message || e)); }
 
@@ -65,7 +72,7 @@
     };
   }
 
-  function iniciar() { menu.hidden = false; telaInventarios(); }
+  function iniciar() { menu.hidden = false; seguro(telaInventarios); }
 
   // ---------- Carga ----------
   async function telaCarga() {
@@ -169,7 +176,7 @@
     if (!invs.length) g.innerHTML = '<p class="muted">Nenhum inventário criado.</p>';
     invs.forEach((i) => {
       const b = el(`<button class="item"><b>${esc(i.nome)}</b><span>${esc(i.industria)} · NUMINVENT ${i.numinvent ?? '—'} · <span class="st st-${i.status}">${STATUS[i.status]}</span></span></button>`);
-      b.onclick = () => telaInventario(i.id);
+      b.onclick = () => seguro(telaInventario, i.id);
       g.appendChild(b);
     });
   }

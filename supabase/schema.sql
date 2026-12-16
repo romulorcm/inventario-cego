@@ -94,6 +94,10 @@ create trigger leituras_auditoria after insert or update on leituras
   for each row execute function trg_auditoria();
 
 -- ---------- Segurança ----------
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+
 alter table conferentes enable row level security;
 alter table produtos enable row level security;
 alter table codigos enable row level security;
