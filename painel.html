@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f5c4c">
+<link rel="icon" href="icon.svg">
+<title>Painel do supervisor · Inventário cego</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body class="painel">
+<header class="topo">
+  <div>
+    <div class="titulo">Painel do supervisor</div>
+    <div class="sub">Inventário cego · Filial 1</div>
+  </div>
+  <nav id="menu" hidden>
+    <button data-aba="inventarios">Inventários</button>
+    <button data-aba="conferentes">Conferentes</button>
+    <button data-aba="carga">Carga WinThor</button>
+    <button id="b-sair">Sair</button>
+  </nav>
+</header>
+<main id="tela"></main>
+<script src="config.js"></script>
+<script src="comum.js"></script>
+<script src="painel.js"></script>
+</body>
+</html>

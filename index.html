@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f5c4c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Contagem cega</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body class="conferente">
+<header class="topo">
+  <div>
+    <div class="titulo" id="t-titulo">Contagem cega</div>
+    <div class="sub" id="t-sub">Inventário</div>
+  </div>
+  <div class="sync" id="sync" title="Leituras ainda não enviadas">●</div>
+</header>
+
+<main id="tela"></main>
+
+<script src="config.js"></script>
+<script src="comum.js"></script>
+<script src="vendor/html5-qrcode.min.js"></script>
+<script src="conferente.js"></script>
+<script>
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>

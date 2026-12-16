@@ -1,0 +1,60 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #f4f6f5; color: #1c2a27; font-size: 17px; }
+.topo { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  background: #0f5c4c; color: #fff; padding: 12px 16px; padding-top: max(12px, env(safe-area-inset-top)); }
+.titulo { font-weight: 700; font-size: 18px; }
+.sub { font-size: 14px; opacity: .85; }
+main { padding: 14px; max-width: 760px; margin: 0 auto; }
+.painel main { max-width: 1100px; }
+.card { background: #fff; border-radius: 12px; padding: 14px; margin: 12px 0; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.card.estreito { max-width: 380px; margin: 40px auto; }
+.card h2 { margin: 0 0 10px; font-size: 20px; }
+.btn { border: 0; border-radius: 10px; padding: 13px 16px; font-size: 16px; font-weight: 600; background: #0f5c4c; color: #fff; cursor: pointer; }
+.btn:disabled { opacity: .4; }
+.btn.sec { background: #e3ebe8; color: #0f5c4c; }
+.btn.perigo { background: #b3261e; }
+.btn.mini { padding: 7px 10px; font-size: 14px; }
+.link { background: none; border: 0; color: #0f5c4c; text-decoration: underline; padding: 10px 0; font-size: 15px; cursor: pointer; }
+.linha { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0; align-items: flex-end; }
+.linha > .btn { flex: 1; }
+input, select { font-size: 17px; padding: 11px; border: 1px solid #c5d3cf; border-radius: 10px; width: 100%; background: #fff; }
+.linha input, .linha select { flex: 1; min-width: 140px; width: auto; }
+label { display: block; font-size: 14px; color: #4b5d58; margin: 8px 0; flex: 1; }
+label input, label select { margin-top: 4px; }
+.lista, .grade { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+.item { display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; background: #fff; border: 1px solid #dde6e3;
+  border-radius: 12px; padding: 14px; font-size: 16px; width: 100%; cursor: pointer; color: inherit; }
+.item b { display: block; }
+.item span { color: #5d706b; font-size: 14px; }
+.item.leit { cursor: default; }
+.item.rej { border-color: #b3261e; }
+.acoes { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.q { font-weight: 700; margin-right: 6px; }
+.muted { color: #6b7c77; }
+.leitor { width: 100%; border-radius: 12px; overflow: hidden; background: #000; }
+.leitor:empty { display: none; }
+.leitura .desc { font-size: 20px; font-weight: 700; margin: 10px 0; }
+.selo { display: inline-block; padding: 8px 14px; border-radius: 999px; font-weight: 800; font-size: 18px; letter-spacing: .5px; }
+.selo.cx { background: #f2b632; color: #3b2a00; }
+.selo.un { background: #cfe8ff; color: #0b3d66; }
+.selo.acad { background: #ffd9d6; color: #7a1610; }
+.qtd { display: flex; gap: 8px; align-items: center; }
+.qtd input { text-align: center; font-size: 28px; font-weight: 700; }
+.qtd .btn { font-size: 26px; width: 64px; }
+.ok { background: #e2f4ea; color: #145c34; border-radius: 10px; padding: 12px; margin: 10px 0; font-weight: 600; }
+.alerta { border-left: 6px solid #b3261e; }
+.aviso { position: fixed; left: 12px; right: 12px; bottom: 20px; background: #222; color: #fff; padding: 14px; border-radius: 12px; z-index: 20; }
+.sync { font-size: 13px; padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,.15); white-space: nowrap; }
+.sync:empty { display: none; }
+.sync.pend { background: #f2b632; color: #3b2a00; }
+.sync.ok { background: rgba(255,255,255,.2); }
+.rec { margin: 8px 0 0; padding-left: 20px; }
+nav { display: flex; gap: 6px; flex-wrap: wrap; }
+nav button { background: rgba(255,255,255,.15); color: #fff; border: 0; border-radius: 8px; padding: 8px 12px; font-size: 14px; cursor: pointer; }
+table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 15px; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e5ecea; }
+th { background: #f0f4f3; }
+.st { font-weight: 700; }
+.st-EM_CONTAGEM, .st-EM_RECONTAGEM { color: #8a5a00; }
+.st-COMPARADO { color: #b3261e; }
+.st-CONFERIDO, .st-EXPORTADO { color: #145c34; }
