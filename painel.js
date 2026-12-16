@@ -157,6 +157,7 @@
           <button class="btn">Criar</button>
         </form>
       </div>
+      ${forns.length ? '' : '<p class="erro">A lista de indústrias está vazia: importe primeiro a carga em <b>Carga WinThor</b>.</p>'}
       <div class="grade"></div>`;
     const sel = tela.querySelector('#i-ind');
     const fornMap = new Map(forns.map((f) => [String(f.codfornec), f]));
