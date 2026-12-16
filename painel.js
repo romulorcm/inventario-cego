@@ -2,14 +2,6 @@
 (() => {
   const tela = document.getElementById('tela');
   const menu = document.getElementById('menu');
-  const INDUSTRIAS = [
-    { nome: 'YPE', fornec: [17] },
-    { nome: 'KIMBERLY', fornec: [16] },
-    { nome: 'SEARA', fornec: [19] },
-    { nome: 'M DIAS BRANCO', fornec: [24] },
-    { nome: 'YOKI', fornec: [12] },
-    { nome: 'BIC', fornec: [7] },
-  ];
   const STATUS = {
     ABERTO: 'Aberto', EM_CONTAGEM: 'Em contagem', COMPARADO: 'Comparado',
     EM_RECONTAGEM: 'Em recontagem', CONFERIDO: 'Conferido', EXPORTADO: 'Exportado',
@@ -76,13 +68,16 @@
 
   // ---------- Carga ----------
   async function telaCarga() {
-    const n = await db('produtos?select=codfornec');
+    const n = await todos('produtos?select=codfornec');
+    const forns = await db('fornecedores?select=*&order=nome');
     const por = {};
     n.forEach((p) => { por[p.codfornec] = (por[p.codfornec] || 0) + 1; });
     tela.innerHTML = `
       <div class="card">
         <h2>Carga de produtos do WinThor</h2>
-        <p>Produtos no banco: <b>${n.length}</b> ${INDUSTRIAS.map((i) => `· ${i.nome}: ${i.fornec.reduce((s, f) => s + (por[f] || 0), 0)}`).join(' ')}</p>
+        <p>Produtos no banco: <b>${n.length}</b> · Fornecedores: <b>${forns.length}</b></p>
+        <table><thead><tr><th>Cód.</th><th>Fornecedor</th><th>Produtos</th></tr></thead><tbody>
+        ${forns.map((f) => `<tr><td>${f.codfornec}</td><td>${esc(f.nome)}</td><td>${por[f.codfornec] || 0}</td></tr>`).join('')}</tbody></table>
         <p class="muted">Importe o arquivo <code>carga_winthor_*.json</code> gerado a partir da rotina 860 (PCPRODUT + PCEMBALAGEM). Produtos e códigos existentes são atualizados.</p>
         <input type="file" id="arq" accept=".json">
         <div id="msg"></div>
@@ -92,6 +87,8 @@
       const msg = tela.querySelector('#msg');
       try {
         const d = JSON.parse(await f.text());
+        const forns = (d.fornecedores || []).map((f) => ({ codfornec: f.c, nome: f.n }));
+        if (forns.length) await db('fornecedores', { metodo: 'POST', corpo: forns, prefer: 'resolution=merge-duplicates' });
         const prods = d.produtos.map((p) => ({ codprod: p.p, codfornec: p.fo, descricao: p.d, embalagem: p.e, unidade: p.u, qtunitcx: p.q }));
         const cods = d.codigos.map((c) => ({ codbarras: String(c.c), codprod: c.p, fator: c.f, origem: c.o }));
         for (let i = 0; i < prods.length; i += 500) {
@@ -148,25 +145,32 @@
   // ---------- Inventários ----------
   async function telaInventarios() {
     const invs = await db('inventarios?select=*&order=id.desc');
+    const forns = await db('fornecedores?select=*&order=nome');
     tela.innerHTML = `
       <div class="card">
         <h2>Novo inventário</h2>
         <form id="f-inv" class="linha">
           <input id="i-nome" placeholder="Nome (ex.: Depósito 1 - YPE)" required>
-          <select id="i-ind">${INDUSTRIAS.map((i, k) => `<option value="${k}">${i.nome}</option>`).join('')}</select>
-          <input id="i-forn" placeholder="CODFORNEC (vírgula)" value="${INDUSTRIAS[0].fornec.join(',')}">
+          <select id="i-ind" required><option value="">Indústria (fornecedor)…</option>${forns.map((f) => `<option value="${f.codfornec}">${esc(f.nome)} (${f.codfornec})</option>`).join('')}</select>
+          <input id="i-forn" placeholder="CODFORNEC (vírgula)">
           <input id="i-num" placeholder="NUMINVENT da 1147" inputmode="numeric">
           <button class="btn">Criar</button>
         </form>
       </div>
       <div class="grade"></div>`;
     const sel = tela.querySelector('#i-ind');
-    sel.onchange = () => { tela.querySelector('#i-forn').value = INDUSTRIAS[sel.value].fornec.join(','); };
+    const fornMap = new Map(forns.map((f) => [String(f.codfornec), f]));
+    sel.onchange = () => {
+      const f = fornMap.get(sel.value);
+      tela.querySelector('#i-forn').value = f ? f.codfornec : '';
+      const nm = tela.querySelector('#i-nome');
+      if (f && !nm.value) nm.value = 'Depósito - ' + f.nome.split(' ')[0];
+    };
     tela.querySelector('#f-inv').onsubmit = async (e) => {
       e.preventDefault();
       const num = tela.querySelector('#i-num').value.trim();
       await db('inventarios', { metodo: 'POST', corpo: {
-        nome: tela.querySelector('#i-nome').value.trim(), industria: INDUSTRIAS[sel.value].nome,
+        nome: tela.querySelector('#i-nome').value.trim(), industria: fornMap.get(sel.value).nome,
         codfornecs: tela.querySelector('#i-forn').value.split(',').map((x) => Number(x.trim())).filter(Boolean),
         numinvent: num ? Number(num) : null,
       } }).catch(erro);
@@ -362,7 +366,7 @@
     const d = new Date(); const p = (n) => String(n).padStart(2, '0');
     return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}`;
   }
-  const nomeArq = (inv, suf, ext) => `INV_${C.FILIAL}_${inv.numinvent}_${inv.industria.replace(/\s+/g, '')}_${suf}_${carimbo()}.${ext}`;
+  const nomeArq = (inv, suf, ext) => `INV_${C.FILIAL}_${inv.numinvent}_${inv.industria.split(' ')[0].replace(/[^A-Za-z0-9]/g, '')}_${suf}_${carimbo()}.${ext}`;
   function csv(linhas) {
     return '﻿' + linhas.map((l) => l.map((v) => String(v ?? '').replace(/[;\r\n]/g, ' ')).join(';')).join('\r\n');
   }

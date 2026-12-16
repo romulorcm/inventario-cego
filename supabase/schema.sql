@@ -13,6 +13,11 @@ create table if not exists conferentes (
   criado_em timestamptz not null default now()
 );
 
+create table if not exists fornecedores (
+  codfornec integer primary key,
+  nome text not null
+);
+
 create table if not exists produtos (
   codprod integer primary key,
   codfornec integer not null,
@@ -100,13 +105,14 @@ grant usage, select on all sequences in schema public to authenticated;
 
 alter table conferentes enable row level security;
 alter table produtos enable row level security;
+alter table fornecedores enable row level security;
 alter table codigos enable row level security;
 alter table inventarios enable row level security;
 alter table leituras enable row level security;
 alter table auditoria enable row level security;
 
 do $$ declare t text; begin
-  foreach t in array array['conferentes','produtos','codigos','inventarios','leituras','auditoria'] loop
+  foreach t in array array['conferentes','fornecedores','produtos','codigos','inventarios','leituras','auditoria'] loop
     execute format('drop policy if exists supervisor_tudo on %I', t);
     execute format('create policy supervisor_tudo on %I for all to authenticated using (true) with check (true)', t);
     execute format('revoke all on %I from anon', t);
