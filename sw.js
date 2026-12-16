@@ -1,5 +1,5 @@
 // Guarda os arquivos do app no celular para abrir sem internet.
-const VERSAO = 'contagem-v4';
+const VERSAO = 'contagem-v5';
 const ARQUIVOS = ['./', 'index.html', 'estilo.css', 'config.js', 'comum.js', 'conferente.js',
   'vendor/html5-qrcode.min.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 

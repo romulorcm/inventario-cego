@@ -170,18 +170,36 @@
   // ---------- Câmera ----------
   async function alternarCamera() {
     if (scanner) return pararCamera();
+    if (!window.isSecureContext || !navigator.mediaDevices) {
+      return aviso('Este navegador não libera a câmera. Abra o link no Chrome (Android) ou no Safari (iPhone), não dentro do WhatsApp.');
+    }
+    const div = document.getElementById('leitor');
+    div.classList.add('ativo');            // precisa estar visível antes de iniciar (largura > 0)
     const F = Html5QrcodeSupportedFormats;
     scanner = new Html5Qrcode('leitor', { formatsToSupport: [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E, F.ITF, F.CODE_128], verbose: false });
+    const largura = Math.min(320, Math.floor(div.clientWidth * 0.9) || 280);
+    const cfg = { fps: 10, qrbox: { width: largura, height: Math.floor(largura / 2) } };
     try {
-      await scanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 280, height: 140 } }, (txt) => lido(txt, null));
-      document.getElementById('b-cam').textContent = 'Fechar câmera';
-    } catch (e) {
-      scanner = null;
-      aviso('Não consegui abrir a câmera. Libere o acesso à câmera no navegador.');
+      await scanner.start({ facingMode: 'environment' }, cfg, (txt) => lido(txt, null));
+    } catch (e1) {
+      try {   // alguns aparelhos não aceitam facingMode: tenta a última câmera da lista (normalmente a traseira)
+        const cams = await Html5Qrcode.getCameras();
+        if (!cams.length) throw e1;
+        await scanner.start(cams[cams.length - 1].id, cfg, (txt) => lido(txt, null));
+      } catch (e2) {
+        scanner = null; div.classList.remove('ativo');
+        const m = String((e2 && (e2.message || e2.name)) || e2 || '');
+        return aviso(/NotAllowed|Permission/i.test(m)
+          ? 'A câmera foi bloqueada. Toque no cadeado ao lado do endereço e permita a câmera para este site.'
+          : 'Não consegui abrir a câmera: ' + m);
+      }
     }
+    document.getElementById('b-cam').textContent = 'Fechar câmera';
   }
   function pararCamera() {
     if (scanner) { scanner.stop().catch(() => {}); scanner = null; }
+    const d = document.getElementById('leitor');
+    if (d) d.classList.remove('ativo');
     const b = document.getElementById('b-cam');
     if (b) b.textContent = 'Abrir câmera';
   }
