@@ -233,8 +233,10 @@
       const a = t1.get(k), b = t2.get(k);
       if (!a || !b || !igual(a, b)) {
         const x = a || b;
+        const pr = x.codprod ? d.prods.get(x.codprod) : null;
         out.push({ chave: k, codprod: x.codprod || null, codbarras: x.codbarras || null,
-          descricao: x.descricao || (x.codbarras + ' (A CADASTRAR)'), q1: qtdTxt(a), q2: qtdTxt(b) });
+          descricao: x.descricao || (x.codbarras + ' (A CADASTRAR)'),
+          embalagem: (pr && pr.embalagem) || x.embalagem || '', q1: qtdTxt(a), q2: qtdTxt(b) });
       }
     }
     return out.sort((x, y) => x.descricao.localeCompare(y.descricao));
@@ -249,7 +251,7 @@
     const opts = (sel) => '<option value="">—</option>' + ativos.map((c) => `<option value="${c.id}" ${c.id === sel ? 'selected' : ''}>${esc(c.nome)}</option>`).join('');
     const salvar = async (corpo) => { await db(`inventarios?id=eq.${id}`, { metodo: 'PATCH', corpo }).catch(erro); telaInventario(id); };
     const enc = (n) => inv['enc' + n];
-    const andamento = (n) => `<tr><td>${n === 3 ? 'Recontagem' : 'Usuário ' + n}</td><td>${esc(nome(n === 3 ? inv.recontador : inv['usuario' + n]))}</td>
+    const andamento = (n) => `<tr><td>${n === 3 ? 'Recontagem' : 'Contagem ' + n}</td><td>${esc(nome(n === 3 ? inv.recontador : inv['usuario' + n]))}</td>
       <td>${d.porC[n - 1].filter((l) => !l.excluida).length}</td><td>${enc(n) ? 'Encerrou ' + fmtData(enc(n)) : 'Contando'}</td>
       <td>${enc(n) && ['EM_CONTAGEM', 'EM_RECONTAGEM'].includes(inv.status) ? `<button class="btn mini sec" data-reabre="${n}">Reabrir</button>` : ''}</td></tr>`;
 
@@ -263,13 +265,13 @@
         <p class="muted">Produtos na carga deste inventário: ${d.prodsArr.length}</p>`;
     } else if (inv.status === 'EM_CONTAGEM') {
       corpo = `<table><thead><tr><th></th><th>Conferente</th><th>Leituras</th><th>Situação</th><th></th></tr></thead><tbody>${andamento(1)}${andamento(2)}</tbody></table>
-        <div class="linha"><button class="btn" id="b-comparar" ${enc(1) && enc(2) ? '' : 'disabled'}>Comparar usuário 1 x usuário 2</button>
+        <div class="linha"><button class="btn" id="b-comparar" ${enc(1) && enc(2) ? '' : 'disabled'}>Comparar ${esc(nome(inv.usuario1))} x ${esc(nome(inv.usuario2))}</button>
         <button class="btn sec" id="b-atual">Atualizar</button></div>
         <p class="muted">A comparação libera quando os dois encerrarem.</p>`;
     } else if (inv.status === 'COMPARADO') {
       const div = divergentes(d);
       corpo = `<p><b>${div.length}</b> item(ns) divergente(s). Escolha quem reconta e libere. O recontador não vê nenhuma quantidade.</p>
-        ${tabelaDiv(div)}
+        ${tabelaDiv(div, nome(inv.usuario1), nome(inv.usuario2))}
         <div class="linha"><label>Recontador<select id="d-rec">${opts(inv.recontador)}</select></label>
         <button class="btn" id="b-recontar">Liberar recontagem</button></div>`;
     } else if (inv.status === 'EM_RECONTAGEM') {
@@ -323,7 +325,7 @@
     if ($('#b-comparar')) $('#b-comparar').onclick = () => {
       const div = divergentes(d);
       salvar({ status: div.length ? 'COMPARADO' : 'CONFERIDO',
-        divergentes: div.map(({ chave, codprod, codbarras, descricao }) => ({ chave, codprod, codbarras, descricao })) });
+        divergentes: div.map(({ chave, codprod, codbarras, descricao, embalagem }) => ({ chave, codprod, codbarras, descricao, embalagem })) });
     };
     if ($('#b-recontar')) $('#b-recontar').onclick = () => {
       const rec = $('#d-rec').value;
@@ -343,10 +345,10 @@
     }
   }
 
-  function tabelaDiv(div) {
+  function tabelaDiv(div, n1, n2) {
     if (!div.length) return '';
-    return `<table><thead><tr><th>Item</th><th>Usuário 1</th><th>Usuário 2</th></tr></thead><tbody>
-      ${div.map((x) => `<tr><td>${esc(x.descricao)}</td><td>${esc(x.q1)}</td><td>${esc(x.q2)}</td></tr>`).join('')}</tbody></table>`;
+    return `<table><thead><tr><th>Item</th><th>Embalagem</th><th>${esc(n1)}</th><th>${esc(n2)}</th></tr></thead><tbody>
+      ${div.map((x) => `<tr><td>${esc(x.descricao)}</td><td>${esc(x.embalagem)}</td><td>${esc(x.q1)}</td><td>${esc(x.q2)}</td></tr>`).join('')}</tbody></table>`;
   }
 
   // Valor final por produto: QT1 = QT2, ou QT3 nos divergentes

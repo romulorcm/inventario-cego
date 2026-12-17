@@ -143,7 +143,7 @@
         <button class="btn sec">OK</button>
       </form>
       <div id="painel-leitura"></div>
-      ${sessao.contagem === 3 ? '<details class="card"><summary>Itens para recontar (' + carga.recontagem.length + ')</summary><ul class="rec">' + carga.recontagem.map((r) => '<li>' + esc(r.descricao) + '</li>').join('') + '</ul></details>' : ''}
+      ${sessao.contagem === 3 ? '<details class="card"><summary>Itens para recontar (' + carga.recontagem.length + ')</summary><ul class="rec">' + carga.recontagem.map((r) => { const p = r.codprod ? carga.prod.get(r.codprod) : null; return '<li><b>' + esc(r.descricao) + '</b>' + (p && p.e ? ' · ' + esc(p.e) : '') + (r.codbarras ? ' · cód. ' + esc(r.codbarras) : '') + '</li>'; }).join('') + '</ul></details>' : ''}
       <div class="linha">
         <button class="btn sec" id="b-semcod">Produto sem código</button>
       </div>
@@ -223,7 +223,7 @@
     const caixa = Number(cod.f) > 1;
     const tipo = tipoForcado || cod.o;
     mostrarLeitura({
-      titulo: p ? p.d : 'Produto ' + cod.p,
+      titulo: p ? p.d + (p.e ? ' · ' + p.e : '') : 'Produto ' + cod.p,
       selo: caixa ? `CAIXA · ${Number(cod.f)} ${esc(p && p.u ? p.u : 'UN')}` : `UNIDADE · ${esc(p && p.u ? p.u : 'UN')}`,
       classe: caixa ? 'cx' : 'un',
       base: { codbarras: c, tipo, codprod: cod.p, fator: Number(cod.f), a_cadastrar: false },
