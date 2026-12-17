@@ -409,17 +409,14 @@
   function consolidadoFinal(d) {
     const inv = d.inv;
     const cab = ['CODFILIAL', 'NUMINVENT', 'CODFORNEC', 'INDUSTRIA', 'CODPROD', 'DESCRICAO', 'EMBALAGEM', 'FATOR_CX',
-      'QT1', 'CONFERENTE_1', 'QT2', 'CONFERENTE_2', 'QT3', 'CONFERENTE_3', 'RECONTADO',
-      'QT_FINAL_CAIXAS', 'QT_FINAL_UNIDADES', 'QT_FINAL', 'ORIGEM_FINAL', 'CONFERENTE_FINAL'];
-    const nomeC = (n) => quem(d, n).nome || '';
+      'QT1', 'QT2', 'QT3', 'RECONTADO', 'QT_FINAL_CAIXAS', 'QT_FINAL_UNIDADES', 'QT_FINAL', 'ORIGEM_FINAL', 'CONFERENTE_FINAL'];
     const out = [cab];
     for (const x of finais(d)) {
       const p = x.p, tf = x.div ? x.q[2] : x.q[0], quemF = quem(d, x.div ? 3 : 1);
       out.push([C.FILIAL, inv.numinvent, p.codfornec, inv.industria, p.codprod, p.descricao, p.embalagem ?? '', num(p.qtunitcx),
-        num(x.q[0] ? x.q[0].total : 0), nomeC(1), num(x.q[1] ? x.q[1].total : 0), nomeC(2),
-        x.div ? num(x.q[2] ? x.q[2].total : 0) : '', x.div ? nomeC(3) : '',
+        num(x.q[0] ? x.q[0].total : 0), num(x.q[1] ? x.q[1].total : 0), x.div ? num(x.q[2] ? x.q[2].total : 0) : '',
         x.div ? 'S' : 'N', num(tf ? tf.cx : 0), num(tf ? tf.un : 0), num(x.final), x.div ? 'QT3 (recontagem)' : 'QT1 = QT2',
-        quemF.nome || '']);
+        `${quemF.matricula ?? ''}/${quemF.nome ?? ''}`]);
     }
     return out;
   }
