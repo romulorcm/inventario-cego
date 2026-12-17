@@ -283,7 +283,7 @@
       corpo = resumoFinal(d) + `
         <div class="linha">
           <button class="btn" id="b-exp-sql">Script de UPDATE (.sql)</button>
-          <button class="btn sec" id="b-exp-csv">Arquivos consolidados (.csv)</button>
+          <button class="btn sec" id="b-exp-csv">Consolidado final (.csv)</button>
           <button class="btn sec" id="b-exp-leit">Leituras (auditoria)</button>
           <button class="btn sec" id="b-exp-acad">A CADASTRAR</button>
         </div>
@@ -336,10 +336,7 @@
     if ($('#b-exportado')) $('#b-exportado').onclick = () => salvar({ status: 'EXPORTADO' });
     if ($('#b-exp-sql')) {
       $('#b-exp-sql').onclick = () => baixar(nomeArq(inv, 'UPDATE', 'sql'), scriptUpdate(d), 'text/plain');
-      $('#b-exp-csv').onclick = () => [1, 2, 3].forEach((c) => {
-        const linhas = consolidado(d, c);
-        if (linhas.length > 1) baixar(nomeArq(inv, 'C' + c, 'csv'), csv(linhas));
-      });
+      $('#b-exp-csv').onclick = () => baixar(nomeArq(inv, 'CONSOLIDADO', 'csv'), csv(consolidadoFinal(d)));
       $('#b-exp-leit').onclick = () => baixar(nomeArq(inv, 'LEITURAS', 'csv'), csv(leiturasCsv(d)));
       $('#b-exp-acad').onclick = () => baixar(nomeArq(inv, 'A_CADASTRAR', 'csv'), csv(aCadastrar(d)));
     }
@@ -404,6 +401,22 @@
       out.push([C.FILIAL, inv.numinvent, c, p.codfornec, inv.industria, p.codprod, p.descricao,
         num(t ? t.cx : 0), num(t ? t.un : 0), num(p.qtunitcx), num(t ? t.total : 0),
         `${conf.matricula ?? ''}/${conf.nome ?? ''}`, fmtData(ini), fmtData(inv['enc' + c])]);
+    }
+    return out;
+  }
+
+  // Um produto por linha com o valor final: QT3 nos recontados, QT1 (= QT2) nos demais
+  function consolidadoFinal(d) {
+    const inv = d.inv;
+    const cab = ['CODFILIAL', 'NUMINVENT', 'CODFORNEC', 'INDUSTRIA', 'CODPROD', 'DESCRICAO', 'EMBALAGEM', 'FATOR_CX',
+      'QT1', 'QT2', 'QT3', 'RECONTADO', 'QT_FINAL_CAIXAS', 'QT_FINAL_UNIDADES', 'QT_FINAL', 'ORIGEM_FINAL', 'CONFERENTE_FINAL'];
+    const out = [cab];
+    for (const x of finais(d)) {
+      const p = x.p, tf = x.div ? x.q[2] : x.q[0], quemF = quem(d, x.div ? 3 : 1);
+      out.push([C.FILIAL, inv.numinvent, p.codfornec, inv.industria, p.codprod, p.descricao, p.embalagem ?? '', num(p.qtunitcx),
+        num(x.q[0] ? x.q[0].total : 0), num(x.q[1] ? x.q[1].total : 0), x.div ? num(x.q[2] ? x.q[2].total : 0) : '',
+        x.div ? 'S' : 'N', num(tf ? tf.cx : 0), num(tf ? tf.un : 0), num(x.final), x.div ? 'QT3 (recontagem)' : 'QT1 = QT2',
+        `${quemF.matricula ?? ''}/${quemF.nome ?? ''}`]);
     }
     return out;
   }
